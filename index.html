@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skill Track - Documentation & Learning Portal</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; }
+    header { background: #2f8d46; color: #fff; padding: 14px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+    .container { max-width: 1400px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 1.2fr; gap: 24px; }
+    @media (max-width: 1024px) { .container { grid-template-columns: 1fr; } }
+    .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; margin-bottom: 20px; }
+    input, button { padding: 10px 14px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; outline: none; }
+    button { cursor: pointer; background: #2f8d46; color: #fff; border: none; font-weight: 600; transition: background 0.2s; }
+    button:hover { background: #246f37; }
+    button.secondary { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    button.secondary:hover { background: #e2e8f0; }
+    button.done { background: #16a34a; color: #fff; }
+    button.github-btn { background: #0f172a; color: #fff; border: 1px solid #334155; }
+    button.github-btn:hover { background: #334155; }
+    .bar-bg { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .bar-fill { height: 100%; background: #2f8d46; transition: width 0.4s ease; }
+    .node-item { padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 10px; cursor: pointer; background: #fff; }
+    .node-item:hover { border-color: #2f8d46; background: #f0fdf4; }
+    .node-item.active { border-color: #2f8d46; background: #dcfce7; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .pill { background: #fff; color: #1e293b; border: 1px solid #cbd5e1; padding: 8px 14px; border-radius: 20px; cursor: pointer; }
+    .pill.active { background: #2f8d46; color: #fff; border-color: #2f8d46; }
+    .auth-card { max-width: 440px; margin: 80px auto; padding: 30px; background: #fff; border-radius: 16px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; }
+    .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+    .option-card { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.2s; }
+    .option-card:hover { border-color: #2f8d46; background: #f0fdf4; }
+    .res-box { border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 8px; padding: 12px; margin-top: 10px; }
+    .res-box a { color: #1d4ed8; font-weight: 600; text-decoration: none; }
+    .res-box a:hover { text-decoration: underline; }
+
+    /* GFG / TutorialsPoint Full-Screen Documentation Reader */
+    .doc-page { position: fixed; inset: 0; background: #fff; z-index: 1000; display: flex; flex-direction: column; }
+    .doc-topbar { background: #1e293b; color: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .doc-topbar-actions { display: flex; gap: 10px; align-items: center; }
+    .doc-layout { flex: 1; display: grid; grid-template-columns: 280px 1fr; overflow: hidden; }
+    @media (max-width: 800px) { .doc-layout { grid-template-columns: 1fr; } .doc-sidebar { display: none; } }
+    .doc-sidebar { background: #f8fafc; border-right: 1px solid #e2e8f0; padding: 20px 14px; overflow-y: auto; }
+    .doc-sidebar h4 { margin: 0 0 12px 10px; font-size: 13px; text-transform: uppercase; color: #64748b; letter-spacing: 0.5px; }
+    .doc-nav-item { padding: 10px 12px; border-radius: 6px; cursor: pointer; font-size: 14px; color: #334155; margin-bottom: 4px; border-left: 3px solid transparent; }
+    .doc-nav-item:hover { background: #e2e8f0; }
+    .doc-nav-item.active { background: #dcfce7; color: #166534; font-weight: 700; border-left-color: #2f8d46; }
+    .doc-article { padding: 32px 48px; overflow-y: auto; max-width: 960px; line-height: 1.75; }
+    .doc-article h1 { margin-top: 0; color: #0f172a; font-size: 28px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+    .doc-article h2 { color: #1e293b; margin-top: 28px; font-size: 20px; }
+    .doc-meta { font-size: 13px; color: #64748b; margin-bottom: 20px; }
+    .note-box { background: #f0fdf4; border-left: 4px solid #2f8d46; padding: 14px 18px; border-radius: 6px; margin: 20px 0; color: #14532d; font-size: 14px; }
+    .github-box { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f172a; padding: 16px 20px; border-radius: 8px; margin-top: 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .code-wrap { background: #0f172a; color: #e2e8f0; border-radius: 8px; overflow: hidden; margin: 18px 0; }
+    .code-header { background: #1e293b; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #94a3b8; }
+    .code-header button { padding: 4px 10px; font-size: 12px; background: #334155; }
+    .code-wrap pre { margin: 0; padding: 16px; overflow-x: auto; font-family: 'Consolas', 'Courier New', monospace; font-size: 13.5px; line-height: 1.6; }
+    .doc-footer-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 36px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+    .modal-content { background: #fff; border-radius: 14px; max-width: 700px; width: 100%; padding: 28px; position: relative; }
+  </style>
+</head>
+<body>
+  <div id="root">Loading Skill Track...</div>
+  <script>
+    const e = React.createElement;
+    const { useState, useEffect } = React;
+
+    function buildTutorialDocs(nodeTitle) {
+      const topic = (nodeTitle || "Programming Concept").split(":")[0].trim();
+      const encoded = encodeURIComponent(topic);
+      const githubUrl = `https://github.com/search?q=${encoded}&type=repositories`;
+
+      return {
+        topic,
+        githubUrl,
+        externalLinks: [
+          { name: `Read ${topic} on GeeksforGeeks`, url: `https://www.geeksforgeeks.org/search/?gq=${encoded}` },
+          { name: `Read ${topic} on TutorialsPoint`, url: `https://www.tutorialspoint.com/search/${encoded}` },
+          { name: `Explore ${topic} GitHub Repos`, url: githubUrl }
+        ],
+        chapters: [
+          {
+            title: "1. Introduction & Overview",
+            readTime: "4 min read",
+            intro: `${topic} is one of the most important concepts in modern software development. In this tutorial, you will learn what ${topic} is, why it is used, and how it works under the hood with simple examples.`,
+            bullets: [
+              `Clear mental model of how ${topic} solves real-world problems.`,
+              `Core terminology and building blocks used in production apps.`,
+              `When to use ${topic} and common mistakes beginners make.`
+            ],
+            note: `Tip: Focus on understanding the core concept first before memorizing syntax. Try running the example code below yourself.`,
+            codeLang: "JavaScript",
+            code: `// Basic ${topic} Example\nfunction learnConcept(name) {\n  const status = "In Progress";\n  console.log(\`Starting \${name} - Status: \${status}\`);\n  return { topic: name, ready: true };\n}\n\nlearnConcept("${topic}");`
+          },
+          {
+            title: "2. Syntax & Core Structure",
+            readTime: "6 min read",
+            intro: `Every ${topic} implementation follows a clean, predictable structure. Understanding the syntax and lifecycle makes debugging and scaling much easier.`,
+            bullets: [
+              `Standard initialization and configuration pattern.`,
+              `Input validation and error handling best practices.`,
+              `Separating logic into reusable modules or functions.`
+            ],
+            note: `Note: Always handle edge cases (like empty inputs or null values) so your ${topic} code does not crash unexpectedly.`,
+            codeLang: "JavaScript",
+            code: `// Structured ${topic} Implementation\nclass ${topic.replace(/[^a-zA-Z0-9]/g, "") || "Module"}Handler {\n  constructor(config = {}) {\n    this.config = config;\n  }\n\n  execute(input) {\n    if (!input) throw new Error("Input is required");\n    return \`Processed \${input} successfully\`;\n  }\n}\n\nconst handler = new ${topic.replace(/[^a-zA-Z0-9]/g, "") || "Module"}Handler();\nconsole.log(handler.execute("sample_data"));`
+          },
+          {
+            title: "3. Real-World Example & Best Practices",
+            readTime: "5 min read",
+            intro: `In real projects, ${topic} is combined with clean architecture and performance checks. Below is a practical pattern commonly asked in interviews and used in production.`,
+            bullets: [
+              `Keep functions small and single-purpose.`,
+              `Write clean, readable variable names.`,
+              `Measure performance and avoid unnecessary loops or memory leaks.`
+            ],
+            note: `Interview Tip: Be ready to explain time/space trade-offs and a real project where you applied ${topic}.`,
+            codeLang: "JavaScript",
+            code: `// Practical ${topic} Pattern\nasync function runWorkflow(items) {\n  const results = [];\n  for (const item of items) {\n    results.push({ item, processedAt: new Date().toISOString() });\n  }\n  return results;\n}\n\nrunWorkflow(["Step 1", "Step 2", "Step 3"]).then(console.log);`
+          }
+        ],
+        videos: [
+          { title: `${topic} Complete Beginner Masterclass`, url: `https://www.youtube.com/results?search_query=${encoded}+full+course+tutorial` },
+          { title: `${topic} Deep Dive & Interview Prep`, url: `https://www.youtube.com/results?search_query=${encoded}+interview+questions` }
+        ]
+      };
+    }
+
+    function App() {
+      const [currentUser, setCurrentUser] = useState(null);
+      const [roadmaps, setRoadmaps] = useState([]);
+      const [activeRoadmap, setActiveRoadmap] = useState(null);
+      const [nodes, setNodes] = useState([]);
+      const [selectedNode, setSelectedNode] = useState(null);
+      const [completedIds, setCompletedIds] = useState([]);
+      const [keyword, setKeyword] = useState("");
+      const [isDocOpen, setIsDocOpen] = useState(false);
+      const [isVideoOpen, setIsVideoOpen] = useState(false);
+      const [activeChapter, setActiveChapter] = useState(0);
+      const [copied, setCopied] = useState(false);
+
+      const [emailInput, setEmailInput] = useState("student@skilltrack.dev");
+      const [passwordInput, setPasswordInput] = useState("Student@123");
+      const [userInput, setUserInput] = useState("");
+      const [isRegisterMode, setIsRegisterMode] = useState(false);
+      const [authError, setAuthError] = useState("");
+
+      const fetchNodes = async (rm) => {
+        const res = await fetch("/api/roadmaps/" + encodeURIComponent(rm.roadmap_id) + "/nodes");
+        const data = await res.json();
+        setNodes(data);
+        if (data.length > 0) setSelectedNode(data[0]);
+      };
+
+      const loadData = async (searchVal = "") => {
+        const res = await fetch("/api/roadmaps/search?keyword=" + encodeURIComponent(searchVal));
+        const data = await res.json();
+        setRoadmaps(data);
+        if (data.length > 0) {
+          setActiveRoadmap(data[0]);
+          await fetchNodes(data[0]);
+        }
+      };
+
+      useEffect(() => {
+        if (currentUser) loadData();
+      }, [currentUser]);
+
+      const handleAuth = async (ev) => {
+        ev.preventDefault();
+        setAuthError("");
+        try {
+          const endpoint = isRegisterMode ? "/api/register" : "/api/login";
+          const payload = isRegisterMode
+            ? { email: emailInput, username: userInput, rawPassword: passwordInput }
+            : { email: emailInput, rawPassword: passwordInput };
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await response.json();
+          if (!response.ok) return setAuthError(data.error || "Authentication failed.");
+          if (isRegisterMode) {
+            setIsRegisterMode(false);
+            setAuthError("Registration successful! Please login.");
+          } else {
+            setCurrentUser({ username: data.username, token: data.token });
+          }
+        } catch {
+          setAuthError("Server offline.");
+        }
+      };
+
+      const toggleNodeCompletion = (nodeId) => {
+        setCompletedIds((prev) => prev.includes(nodeId) ? prev.filter((id) => id !== nodeId) : [...prev, nodeId]);
+      };
+
+      const copyCode = (text) => {
+        navigator.clipboard?.writeText(text);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      };
+
+      const progressPercent = nodes.length > 0
+        ? Math.round((completedIds.filter((id) => nodes.some((n) => n.node_id === id)).length / nodes.length) * 100)
+        : 0;
+
+      const docData = selectedNode ? buildTutorialDocs(selectedNode.title) : null;
+
+      if (!currentUser) {
+        return e("div", { style: { minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" } },
+          e("div", { className: "auth-card" },
+            e("h1", { style: { margin: "0 0 8px 0", color: "#2f8d46", textAlign: "center" } }, "Skill Track Pro"),
+            e("p", { style: { fontSize: "13px", color: "#64748b", textAlign: "center" } }, "Login to access courses & documentation"),
+            e("form", { onSubmit: handleAuth, style: { display: "flex", flexDirection: "column", gap: "12px", marginTop: "18px" } },
+              isRegisterMode && e("input", { type: "text", placeholder: "Username", required: true, value: userInput, onChange: (ev) => setUserInput(ev.target.value) }),
+              e("input", { type: "email", placeholder: "Email", required: true, value: emailInput, onChange: (ev) => setEmailInput(ev.target.value) }),
+              e("input", { type: "password", placeholder: "Password", required: true, value: passwordInput, onChange: (ev) => setPasswordInput(ev.target.value) }),
+              e("button", { type: "submit" }, isRegisterMode ? "Sign Up" : "Login & Proceed"),
+              authError && e("div", { style: { color: "#dc2626", fontSize: "13px", textAlign: "center" } }, authError)
+            ),
+            e("button", { className: "secondary", style: { width: "100%", marginTop: "14px" }, onClick: () => setIsRegisterMode(!isRegisterMode) },
+              isRegisterMode ? "Back to Login" : "Create New Account"
+            )
+          )
+        );
+      }
+
+      if (isDocOpen && docData) {
+        const chapter = docData.chapters[activeChapter];
+        return e("div", { className: "doc-page" },
+          e("div", { className: "doc-topbar" },
+            e("div", { style: { fontWeight: "bold", fontSize: "16px" } }, `📖 ${selectedNode.title} — Documentation`),
+            e("div", { className: "doc-topbar-actions" },
+              e("button", {
+                className: "github-btn",
+                onClick: () => window.open(docData.githubUrl, "_blank")
+              }, "💻 GitHub Repo ↗"),
+              e("button", { className: "secondary", onClick: () => setIsDocOpen(false) }, "← Back to Dashboard")
+            )
+          ),
+          e("div", { className: "doc-layout" },
+            e("aside", { className: "doc-sidebar" },
+              e("h4", null, `${docData.topic} Tutorial`),
+              docData.chapters.map((ch, idx) =>
+                e("div", {
+                  key: idx,
+                  className: "doc-nav-item" + (activeChapter === idx ? " active" : ""),
+                  onClick: () => setActiveChapter(idx)
+                }, ch.title)
+              ),
+              e("h4", { style: { marginTop: "24px" } }, "External References"),
+              docData.externalLinks.map((lnk, idx) =>
+                e("a", {
+                  key: idx,
+                  href: lnk.url,
+                  target: "_blank",
+                  rel: "noreferrer",
+                  style: {
+                    display: "block",
+                    padding: "8px 12px",
+                    fontSize: "13px",
+                    color: lnk.name.includes("GitHub") ? "#0f172a" : "#2f8d46",
+                    textDecoration: "none",
+                    fontWeight: 600
+                  }
+                }, "↗ " + lnk.name)
+              )
+            ),
+            e("main", { className: "doc-article" },
+              e("h1", null, chapter.title),
+              e("div", { className: "doc-meta" }, `Category: ${docData.topic}  •  ${chapter.readTime}`),
+              e("p", null, chapter.intro),
+              e("h2", null, "Key Points"),
+              e("ul", null, chapter.bullets.map((b, i) => e("li", { key: i, style: { marginBottom: "6px" } }, b))),
+              e("div", { className: "note-box" }, chapter.note),
+              e("h2", null, "Code Example"),
+              e("div", { className: "code-wrap" },
+                e("div", { className: "code-header" },
+                  e("span", null, chapter.codeLang),
+                  e("button", { onClick: () => copyCode(chapter.code) }, copied ? "✓ Copied" : "Copy")
+                ),
+                e("pre", null, chapter.code)
+              ),
+              e("div", { className: "github-box" },
+                e("div", null,
+                  e("strong", { style: { display: "block", fontSize: "15px", color: "#0f172a" } }, `💻 ${docData.topic} GitHub Repositories`),
+                  e("span", { style: { fontSize: "13px", color: "#475569" } }, "Real-world open-source projects, examples aur source code dekhne ke liye:")
+                ),
+                e("button", {
+                  className: "github-btn",
+                  onClick: () => window.open(docData.githubUrl, "_blank")
+                }, "Open GitHub Repos ↗")
+              ),
+              e("div", { className: "doc-footer-nav" },
+                e("button", {
+                  className: "secondary",
+                  disabled: activeChapter === 0,
+                  onClick: () => setActiveChapter((c) => Math.max(0, c - 1))
+                }, "← Previous"),
+                activeChapter < docData.chapters.length - 1
+                  ? e("button", { onClick: () => setActiveChapter((c) => c + 1) }, "Next Chapter →")
+                  : e("button", { className: "done", onClick: () => { toggleNodeCompletion(selectedNode.node_id); setIsDocOpen(false); } }, "✓ Mark Stage Completed")
+              )
+            )
+          )
+        );
+      }
+
+      return e("div", null,
+        e("header", null,
+          e("div", null,
+            e("h2", { style: { margin: 0 } }, "🎯 Skill Track Pro"),
+            e("div", { style: { fontSize: 12, opacity: 0.9 } }, `Logged in as: ${currentUser.username}`)
+          ),
+          e("form", { onSubmit: (ev) => { ev.preventDefault(); loadData(keyword); }, style: { display: "flex", gap: "8px" } },
+            e("input", { value: keyword, onChange: (ev) => setKeyword(ev.target.value), placeholder: "Search / Generate course (Python, React, DSA)...", style: { width: "280px" } }),
+            e("button", { type: "submit", style: { background: "#14532d" } }, "Search")
+          ),
+          e("button", { className: "secondary", onClick: () => setCurrentUser(null) }, "Sign Out")
+        ),
+        e("div", { className: "container" },
+          e("div", null,
+            e("div", { className: "card" },
+              e("h3", { style: { marginTop: 0 } }, "Available Roadmaps"),
+              e("div", { className: "pill-row" },
+                roadmaps.map((rm) =>
+                  e("button", {
+                    key: rm.roadmap_id,
+                    className: "pill" + (activeRoadmap?.roadmap_id === rm.roadmap_id ? " active" : ""),
+                    onClick: () => { setActiveRoadmap(rm); fetchNodes(rm); }
+                  }, rm.title)
+                )
+              ),
+              activeRoadmap && e("div", null,
+                e("h2", { style: { margin: "8px 0", color: "#2f8d46" } }, activeRoadmap.title),
+                e("p", { style: { color: "#475569", marginTop: 0 } }, activeRoadmap.description),
+                e("div", { style: { display: "flex", justifyContent: "space-between", fontWeight: 600 } },
+                  e("span", null, "Progress"), e("span", null, progressPercent + "%")
+                ),
+                e("div", { className: "bar-bg" }, e("div", { className: "bar-fill", style: { width: progressPercent + "%" } }))
+              )
+            ),
+            e("div", { className: "card" },
+              e("h3", { style: { marginTop: 0 } }, "Course Modules"),
+              nodes.map((node, i) =>
+                e("div", {
+                  key: node.node_id,
+                  className: "node-item" + (selectedNode?.node_id === node.node_id ? " active" : ""),
+                  onClick: () => { setSelectedNode(node); setActiveChapter(0); }
+                },
+                  e("div", { style: { display: "flex", justifyContent: "space-between", fontWeight: "bold" } },
+                    e("span", null, `${i + 1}. ${node.title}`),
+                    completedIds.includes(node.node_id) && e("span", { style: { color: "#16a34a" } }, "✓ Done")
+                  ),
+                  e("div", { style: { fontSize: "12px", color: "#64748b", marginTop: "4px" } }, `Estimated: ${node.estimated_mins} mins`)
+                )
+              )
+            )
+          ),
+          e("div", null,
+            selectedNode && e("div", { className: "card" },
+              e("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px" } },
+                e("h2", { style: { margin: 0 } }, selectedNode.title),
+                e("button", {
+                  className: completedIds.includes(selectedNode.node_id) ? "secondary" : "done",
+                  onClick: () => toggleNodeCompletion(selectedNode.node_id)
+                }, completedIds.includes(selectedNode.node_id) ? "✓ Completed" : "Mark Completed")
+              ),
+              e("div", { className: "option-grid" },
+                e("div", { className: "option-card", onClick: () => setIsVideoOpen(true) },
+                  e("div", { style: { fontSize: "28px" } }, "🎥"),
+                  e("strong", null, "Watch Video Lecture"),
+                  e("p", { style: { fontSize: "12px", color: "#64748b" } }, "Curated YouTube tutorials")
+                ),
+                e("div", { className: "option-card", onClick: () => { setActiveChapter(0); setIsDocOpen(true); } },
+                  e("div", { style: { fontSize: "28px" } }, "📖"),
+                  e("strong", { style: { color: "#2f8d46" } }, "Read Documentation"),
+                  e("p", { style: { fontSize: "12px", color: "#64748b" } }, "GFG / TutorialsPoint style reader + GitHub")
+                )
+              )
+            )
+          )
+        ),
+        isVideoOpen && docData && e("div", { className: "modal-overlay", onClick: () => setIsVideoOpen(false) },
+          e("div", { className: "modal-content", onClick: (ev) => ev.stopPropagation() },
+            e("h2", { style: { marginTop: 0 } }, `🎥 Video Lectures: ${selectedNode.title}`),
+            docData.videos.map((v, i) =>
+              e("div", { key: i, className: "res-box" },
+                e("a", { href: v.url, target: "_blank", rel: "noreferrer" }, v.title)
+              )
+            ),
+            e("button", { className: "secondary", style: { marginTop: "16px" }, onClick: () => setIsVideoOpen(false) }, "Close")
+          )
+        )
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(e(App));
+  </script>
+</body>
+</html>
